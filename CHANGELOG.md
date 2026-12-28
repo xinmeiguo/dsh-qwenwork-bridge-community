@@ -2,6 +2,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.3] — 2026-12-28
+
+### 变更
+
+- 插件页标题恢复为「DSH 千问办公 Bridge」（英文 `DSH QwenWork Bridge`），去掉「社区维护版」字样；包名仍为 `dsh-qwenwork-bridge-community`，用于区分 npm 与安装源。
+
 ## [0.4.2] — 2026-12-28
 
 ### 变更
