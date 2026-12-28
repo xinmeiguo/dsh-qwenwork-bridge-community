@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Community DSH plugins",
+    "zh": "社区 DSH 插件"
+  },
+  "plugins": [
+    {
+      "name": "dsh-qwenwork-bridge-community",
+      "title": {
+        "en": "DSH QwenWork Bridge (community)",
+        "zh": "DSH 千问办公 Bridge（社区维护版）"
+      },
+      "description": {
+        "en": "Community-maintained bridge that brings QwenWork desktop app models into the agent runtime.",
+        "zh": "社区维护版：把千问办公桌面端自带的模型接进 the agent runtime。"
+      },
+      "author": "xinmeiguo",
+      "homepage": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community#readme",
+      "repository": {
+        "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community"
+      },
+      "icon": "https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/icon.svg",
+      "versions": [
+        {
+          "version": "0.4.2",
+          "publishTimestamp": 1798429144,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community",
+            "commit": "86751370a3d90eaa2212fe0b68be1e8a2ae420d6"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
+          }
+        },
+        {
+          "version": "0.4.1",
+          "publishTimestamp": 1798429084,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community",
+            "commit": "285f536102cd08410b909b8f93f3ebbd62146445"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
