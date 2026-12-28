@@ -170,6 +170,8 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 
 ## 从原版迁移
 
+本项目 fork 自 [clown-lee/dsh-qwenwork-bridge](https://github.com/clown-lee/dsh-qwenwork-bridge)，保留原作者 `clown-lee` 的 MIT 版权声明；社区维护版对图标、名称及兼容性做了调整。
+
 如果你之前安装过 `dsh-qwenwork-bridge`（原作者仓库或旧 fork），请先在插件页移除旧包，再安装本社区版。两者包名不同，但共用同一个本地缓存目录 `~/.dsh/qwenwork-bridge/storage-key.txt`，因此不需要重新登录千问办公。
 
 ## 免责声明
