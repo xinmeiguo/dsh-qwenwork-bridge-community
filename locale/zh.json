@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH 千问办公 Bridge（社区维护版）",
+    "title": "DSH 千问办公 Bridge",
     "description": "社区维护版：把千问办公（QwenWork）自带的模型接进 DeepSeek Harness，复用桌面端登录态，装完启用即出现「千问办公」分组，含积分读数与每日签到。"
   }
 }

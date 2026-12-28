@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH QwenWork Bridge (community)",
+    "title": "DSH QwenWork Bridge",
     "description": "Community-maintained bridge that brings the QwenWork desktop app models into DeepSeek Harness. Reuses the app sign-in and shows the live credits badge beside the model picker."
   }
 }

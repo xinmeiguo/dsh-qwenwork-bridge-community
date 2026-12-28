@@ -1,6 +1,6 @@
 {
   "name": "dsh-qwenwork-bridge-community",
-  "displayName": "DSH 千问办公 Bridge（社区维护版）",
+  "displayName": "DSH 千问办公 Bridge",
   "description": "社区维护版：把千问办公（QwenWork）自带的模型接进 DeepSeek Harness，复用桌面端登录态，带积分读数与每日签到。Community-maintained QwenWork desktop model bridge for DeepSeek Harness.",
   "version": "0.4.2",
   "author": "xinmeiguo",

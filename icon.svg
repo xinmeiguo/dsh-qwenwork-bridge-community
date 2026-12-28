@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
   <!--
-    dsh-qwenwork-bridge-community 的插件页图标：一个「把外部模型接进 Harness」的桥。
+    dsh-qwenwork-bridge 的插件页图标：一个「把外部模型接进 Harness」的桥。
     左边实心圆是千问办公自带的模型，右边空心圆是 Harness 的模型选择器，
     中间两道反向弧线表示请求与回答双向流动 —— 插件做的就是这样一件事，
     所以只用这一个主题，不加徽章、不加面板。墨迹外接框约 6..30，
