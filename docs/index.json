@@ -24,23 +24,11 @@
       "versions": [
         {
           "version": "0.4.2",
-          "publishTimestamp": 1798429144,
+          "publishTimestamp": 1798430470,
           "source": {
             "type": "git",
             "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community",
-            "commit": "86751370a3d90eaa2212fe0b68be1e8a2ae420d6"
-          },
-          "engines": {
-            "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
-          }
-        },
-        {
-          "version": "0.4.1",
-          "publishTimestamp": 1798429084,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community",
-            "commit": "285f536102cd08410b909b8f93f3ebbd62146445"
+            "commit": "40140fc1ba1ad87e06ad1c212a42d7cbfdeed028"
           },
           "engines": {
             "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
