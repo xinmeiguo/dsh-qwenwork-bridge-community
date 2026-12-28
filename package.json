@@ -2,7 +2,7 @@
   "name": "dsh-qwenwork-bridge-community",
   "displayName": "DSH 千问办公 Bridge（社区维护版）",
   "description": "社区维护版：把千问办公（QwenWork）自带的模型接进 DeepSeek Harness，复用桌面端登录态，带积分读数与每日签到。Community-maintained QwenWork desktop model bridge for DeepSeek Harness.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": "xinmeiguo",
   "keywords": [
     "dsh",
@@ -48,11 +48,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xinmeiguo/dsh-qwenwork-bridge.git"
+    "url": "git+https://github.com/xinmeiguo/dsh-qwenwork-bridge-community.git"
   },
-  "homepage": "https://github.com/xinmeiguo/dsh-qwenwork-bridge#readme",
+  "homepage": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community#readme",
   "bugs": {
-    "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge/issues"
+    "url": "https://github.com/xinmeiguo/dsh-qwenwork-bridge-community/issues"
   },
   "dsh": {
     "bundle": {

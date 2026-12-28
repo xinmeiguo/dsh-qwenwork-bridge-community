@@ -33,7 +33,7 @@ dsh-qwenwork-bridge-community
 或固定 GitHub 提交：
 
 ```text
-github:xinmeiguo/dsh-qwenwork-bridge#<commit>
+github:xinmeiguo/dsh-qwenwork-bridge-community#<commit>
 ```
 
 装完在插件页启用 **DSH 千问办公 Bridge（社区维护版）**，然后**重启 DSH**；模型选择器里就会出现「千问办公」分组。
@@ -175,3 +175,4 @@ dsh plugin --profile <profile> add dsh-qwenwork-bridge-community
 ## 许可
 
 MIT
+

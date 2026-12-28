@@ -2,6 +2,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.2] — 2026-12-28
+
+### 变更
+
+- GitHub 仓库正式改名为 `xinmeiguo/dsh-qwenwork-bridge-community`，同步更新 `package.json`、README 与所有安装链接。
+
 ## [0.4.1] — 2026-12-28
 
 ### 变更
@@ -69,3 +75,4 @@
 - 本地回环 shim（`127.0.0.1` 随机端口 + 随机 Bearer + 回环校验），流式原样搬字节。
 - 状态码映射：401/403 → 401，402/429 → **402**，404 → 404，≥500 → 502。
 - 只读状态路由 `/plugins/dsh-qwenwork-bridge/status` 与 `/refresh`。
+
