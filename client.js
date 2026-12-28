@@ -11,11 +11,11 @@
  * **它是读数，不是按钮。** 硬币图形加数字，和右侧推理等级同高；没有 hover
  * 底色、没有指针样式，句子留在 `title` 里。
  *
- * 数据来自宿主插件自己的回环路由 `/plugins/dsh-qwenwork-bridge/balance`，
+ * 数据来自宿主插件自己的回环路由 `/plugins/dsh-qwenwork-bridge-community/balance`，
  * 所以这里没有任何凭据逻辑 —— 只渲染。
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-qwenwork-bridge',
+  id: 'dsh-qwenwork-bridge-community',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -74,7 +74,7 @@ window.__ModuleLoader__.load({
      */
     async function readBalance(signal) {
       try {
-        const res = await fetch('/plugins/dsh-qwenwork-bridge/balance', {
+        const res = await fetch('/plugins/dsh-qwenwork-bridge-community/balance', {
           credentials: 'same-origin',
           headers: { accept: 'application/json' },
           cache: 'no-store',
@@ -198,3 +198,5 @@ window.__ModuleLoader__.load({
     }
   },
 })
+
+

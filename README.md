@@ -1,29 +1,54 @@
-# dsh-qwenwork-bridge
+# dsh-qwenwork-bridge-community
 
-把 **[千问办公](https://qwenwork.cn)（QwenWork）桌面端自带的模型**接进 [DeepSeek Harness](https://github.com/deepseek-ai) 的模型选择器。装完重启，选择器里就会出现一个「千问办公」分组，**选中它的模型时模型选择器左侧会显示剩余积分**。
+[![npm version](https://img.shields.io/npm/v/dsh-qwenwork-bridge-community)](https://www.npmjs.com/package/dsh-qwenwork-bridge-community)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-复用千问办公自己的登录态 —— 不需要 API Key，不需要额外登录，也不复制 token 到别处。
+**社区维护版**：把 **[千问办公](https://qwenwork.cn)（QwenWork）桌面端自带的模型**接进 [DeepSeek Harness](https://github.com/deepseek-ai) 的模型选择器。fork 自 [@clown-lee/dsh-qwenwork-bridge](https://github.com/clown-lee/dsh-qwenwork-bridge)，原仓库停止维护后由 [@xinmeiguo](https://github.com/xinmeiguo) 继续适配新版 DSH 并发布。
+
+装完重启，选择器里就会出现一个「千问办公」分组，**选中它的模型时模型选择器左侧会显示剩余积分**。复用千问办公自己的登录态 —— 不需要 API Key，不需要额外登录，也不复制 token 到别处。
 
 <p align="center">
-  <img src="assets/icon-180.png" width="88" alt="dsh-qwenwork-bridge">
+  <img src="assets/icon-180.png" width="88" alt="dsh-qwenwork-bridge-community">
 </p>
 
 | | |
 |---|---|
+| 包名 | `dsh-qwenwork-bridge-community` |
 | 平台 | Windows（主密钥走 Windows DPAPI） |
-| 宿主 | DSH `^0.2.2-rc.3` |
+| 宿主 | DSH `^0.2.2-rc.3`、`^0.3.0-rc.2` 或 `^0.4.0-rc.1` |
 | 依赖 | 无第三方运行时依赖 |
+| 维护 | 社区维护版，独立于原作者仓库 |
 | 许可 | MIT |
 
 ## 快速开始
 
-```sh
-dsh plugin --profile desktop add github:clown-lee/dsh-qwenwork-bridge
+**方式一：DSH 插件页（推荐）**
+
+打开 DSH → **插件** → **添加插件**，粘贴以下任一 spec：
+
+```text
+dsh-qwenwork-bridge-community
 ```
 
-或在 DSH 插件页 →「添加插件」→ 粘贴 `github:clown-lee/dsh-qwenwork-bridge`。装完在插件页把 **DSH 千问办公 Bridge** 打开，然后**重启 DSH**；模型选择器里就会出现「千问办公」分组。
+或固定 GitHub 提交：
 
-> 用上面那条 `dsh plugin` 命令装的时候只装依赖，不会自动启用；启用这一步在插件页点一下即可。用市场页安装则两者一起做完。
+```text
+github:xinmeiguo/dsh-qwenwork-bridge#<commit>
+```
+
+装完在插件页启用 **DSH 千问办公 Bridge（社区维护版）**，然后**重启 DSH**；模型选择器里就会出现「千问办公」分组。
+
+**方式二：命令行（非桌面 profile）**
+
+```sh
+dsh plugin --profile <profile> add dsh-qwenwork-bridge-community
+```
+
+> 桌面版 `desktop` profile 由 Electron 应用独占管理，请用插件页安装；命令行 `dsh plugin --profile desktop` 会被拒绝。
+
+**方式三：自定义插件市场索引**
+
+启用实验性 **Custom plugin indexes**，在「发现」标签页添加市场索引 URL 后即可搜索 `qwenwork` 或 `dsh-qwenwork-bridge-community`。索引格式见 [plugin-market.md](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/plugin-market.md)。
 
 前置：本机已安装并**已登录**千问办公桌面端（`%APPDATA%\QwenWorkCN`）。没登录时分组不显示，登录后最多等 30 秒。
 
@@ -71,7 +96,7 @@ dsh plugin --profile desktop add github:clown-lee/dsh-qwenwork-bridge
 - 启动 8 秒后查一次状态，命中活动且今天没签就自动领；每个北京日 0 点后重跑
 - 没有活动（`supported: false`）就静默跳过 —— 这不是故障
 - 领到积分后积分角标会立刻去查新数字
-- 手动触发：`GET /plugins/dsh-qwenwork-bridge/checkin`（`?force=1` 跳过本地记忆）
+- 手动触发：`GET /plugins/dsh-qwenwork-bridge-community/checkin`（`?force=1` 跳过本地记忆）
 - 关掉：配置项 `autoCheckin: false`
 
 如果你在千问办公里从来没看到过「签到」，那就是这个账号没有活动，插件也不会空转。
@@ -103,11 +128,12 @@ dsh plugin --profile desktop add github:clown-lee/dsh-qwenwork-bridge
 
 ## 状态与排错
 
-只读的本地路由（仅回环可访问）：
+只读的本地路由（仅回环且需 DSH 登录态可访问）：
 
-- `GET /plugins/dsh-qwenwork-bridge/status` — 登录态、引擎密钥、模型清单
-- `GET /plugins/dsh-qwenwork-bridge/refresh` — 强制重签一次引擎密钥并刷新状态
-- `GET /plugins/dsh-qwenwork-bridge/balance` — 积分余额（`?force=1` 穿透 30 秒缓存）
+- `GET /plugins/dsh-qwenwork-bridge-community/status` — 登录态、引擎密钥、模型清单
+- `GET /plugins/dsh-qwenwork-bridge-community/refresh` — 强制重签一次引擎密钥并刷新状态
+- `GET /plugins/dsh-qwenwork-bridge-community/balance` — 积分余额（`?force=1` 穿透 30 秒缓存）
+- `GET /plugins/dsh-qwenwork-bridge-community/checkin` — 签到状态与手动触发
 
 常见错误：
 
@@ -117,7 +143,7 @@ dsh plugin --profile desktop add github:clown-lee/dsh-qwenwork-bridge
 | 状态里 `signedIn: false` | 千问办公没登录；登录后最多等 30 秒 |
 | 对话报 402 `engine_key_unavailable` | 账号套餐不允许 API 端点（免费版常见），或者登录态过期 |
 | 对话报 402 `insufficient_quota` | 额度用完了 |
-| 积分角标一直转圈 | 千问办公没登录，或 `userDataDir` 指错了 |
+| 积分角标一直不显示 | 千问办公没登录，或 `userDataDir` 指错了 |
 
 ## 已知限制
 
@@ -136,11 +162,15 @@ dsh plugin --profile desktop add github:clown-lee/dsh-qwenwork-bridge
 
 只请求 `gateway.qwenwork.cn` 与签发结果里的引擎地址（如 `api9.qwenwork.cn`）。不联网上报、不修改 App 自己的文件。
 
+## 从原版迁移
+
+如果你之前安装过 `dsh-qwenwork-bridge`（原作者仓库或旧 fork），请先在插件页移除旧包，再安装本社区版。两者包名不同，但共用同一个本地缓存目录 `~/.dsh/qwenwork-bridge/storage-key.txt`，因此不需要重新登录千问办公。
+
 ## 免责声明
 
 本项目只是把本机已登录的桌面应用接到自己的 agent 上，不对任何服务条款的适用性负责。请自行确认这样使用符合千问办公的用户协议。
 
-本项目与阿里云、通义千问、千问办公、DeepSeek 均无关联，未获其授权或认可；文中出现的名称仅用于描述兼容关系，商标权利归各自所有。
+本项目与阿里云、通义千问、千问办公、DeepSeek 及原作者均无关联，未获其授权或认可；文中出现的名称仅用于描述兼容关系，商标权利归各自所有。
 
 ## 许可
 

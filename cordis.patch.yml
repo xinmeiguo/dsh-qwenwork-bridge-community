@@ -3,4 +3,4 @@
 # 也不会把 token 复制出应用之外。
 - insert:
     - id: llm-qwenwork
-      name: dsh-qwenwork-bridge
+      name: dsh-qwenwork-bridge-community
