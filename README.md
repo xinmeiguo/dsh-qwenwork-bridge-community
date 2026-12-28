@@ -48,7 +48,13 @@ dsh plugin --profile <profile> add dsh-qwenwork-bridge-community
 
 **方式三：自定义插件市场索引**
 
-启用实验性 **Custom plugin indexes**，在「发现」标签页添加市场索引 URL 后即可搜索 `qwenwork` 或 `dsh-qwenwork-bridge-community`。索引格式见 [plugin-market.md](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/plugin-market.md)。
+启用实验性 **Custom plugin indexes**，在「发现」标签页 →「添加索引源」粘贴：
+
+```text
+https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
+```
+
+然后即可搜索 `qwenwork` 或 `dsh-qwenwork-bridge-community`。也可以添加社区聚合索引（如 `https://dshopen.org/index.json`）来发现本插件。索引格式见 [plugin-market.md](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/plugin-market.md)。
 
 前置：本机已安装并**已登录**千问办公桌面端（`%APPDATA%\QwenWorkCN`）。没登录时分组不显示，登录后最多等 30 秒。
 
