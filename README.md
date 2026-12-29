@@ -8,7 +8,7 @@
 装完重启，选择器里就会出现一个「千问办公」分组，**选中它的模型时模型选择器左侧会显示剩余积分**。复用千问办公自己的登录态 —— 不需要 API Key，不需要额外登录，也不复制 token 到别处。
 
 <p align="center">
-  <img src="assets/icon-180.png" width="88" alt="dsh-qwenwork-bridge-community">
+  <img src="assets/icon-180.png" width="88" alt="千仔鱼 — dsh-qwenwork-bridge-community">
 </p>
 
 | | |

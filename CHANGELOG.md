@@ -2,6 +2,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.4] — 2026-12-29
+
+### 变更
+
+- 图标统一换成「千仔鱼」形象：`icon.svg`（内嵌压缩 WebP）、`assets/icon-180.png`、`assets/icon.webp` 与 GitHub 仓库/市场索引图标一致，后续版本沿用此图标。
+
 ## [0.4.3] — 2026-12-28
 
 ### 变更
