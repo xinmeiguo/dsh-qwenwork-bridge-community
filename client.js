@@ -1,18 +1,23 @@
 /**
- * 「千问办公积分」读数：紧贴模型选择器左侧，显示当前账号的可用积分。
+ * 「千问办公积分」读数 + 插件设置卡片。
  *
- * 挂载位置与 WorkBuddy 插件一致：`conversation.input.right` 是 composer 行里
- * 紧跟 `conversation.input.model` 的 `list` 槽位，注册进去就落在模型选择器
- * 左边（`order: -10` 让它比同槽位的其它条目更靠左）。
+ * 两部分：
  *
- * **只在会话选中千问办公的模型时出现。** 积分属于千问办公账号，把它摆在
- * 别的 provider 旁边会让这一行描述一份该回答根本没花过的账。
+ * 1. **积分读数**：挂在 `conversation.input.right`（`order: -10`），紧贴模型
+ *    选择器左侧；只在会话选中千问办公的模型时出现。数据来自宿主插件自己的
+ *    回环路由 `/plugins/dsh-qwenwork-bridge-community/balance`，这里没有任何
+ *    凭据逻辑 —— 只渲染。
+ * 2. **设置卡片**：挂进插件页的 `plugins.bundle.config` 槽位（以包名为 key），
+ *    通过 `configForms` 读写宿主插件的配置命名空间（`llm-qwenwork`）。用户可以在
+ *    界面上改千问办公的 userData 目录、启动验证与每日签到，不必手改配置文件。
  *
- * **它是读数，不是按钮。** 硬币图形加数字，和右侧推理等级同高；没有 hover
- * 底色、没有指针样式，句子留在 `title` 里。
+ * 设置卡片的实现与 dsh-workbuddy-bridge 相同：`SettingsFormModel` 管理暂存与
+ * 保存，`SettingsForm` / `SettingsValueField` / `Switch` 来自宿主的 primitives。
  *
- * 数据来自宿主插件自己的回环路由 `/plugins/dsh-qwenwork-bridge-community/balance`，
- * 所以这里没有任何凭据逻辑 —— 只渲染。
+ * 注意两个名字的区别（与 WorkBuddy 一致，差异是 load-bearing 的）：
+ * - `BUNDLE_NAME`（包名）是 `plugins.bundle.config` 槽位的 key；
+ * - `ENTRY_ID`（cordis.patch.yml 的 insert[].id）是设置命名空间，`configForms.get()`
+ *   的参数。传错会让设置页静默不出现。
  */
 window.__ModuleLoader__.load({
   id: 'dsh-qwenwork-bridge-community',
@@ -20,6 +25,13 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useRef, useState, useSyncExternalStore } = React
+    const {
+      SettingsForm,
+      SettingsFormModel,
+      SettingsValueField,
+      Switch,
+      settingsTextField,
+    } = require('@deepseek-ai/dsh-client-ui-primitives/client')
 
     /** 千问办公在这台机器上的 provider id（与 lib/index.js 的 providerId 一致）。 */
     const PROVIDER_ID = 'qwenwork'
@@ -37,6 +49,18 @@ window.__ModuleLoader__.load({
      * 而窗口重新获得焦点时本来也会补一次。
      */
     const POLL_INTERVAL_MS = 120_000
+
+    /** 设置卡片所属的插件包名；`plugins.bundle.config` 槽位按它索引。 */
+    const BUNDLE_NAME = 'dsh-qwenwork-bridge-community'
+
+    /** 宿主插件行的 entry id，也是设置命名空间（cordis.patch.yml 的 insert[].id）。 */
+    const ENTRY_ID = 'llm-qwenwork'
+
+   /** 本浏览器插件注册字典用的命名空间。 */
+   const NS = 'settings.qwenwork'
+
+   /** 宿主插件本地路由的公共前缀。 */
+   const PLUGIN_BASE = '/plugins/dsh-qwenwork-bridge-community'
 
     /** 余额读数：`—` 在界面上不出现，读不到就不画。 */
     function formatCredit(value) {
@@ -173,11 +197,361 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ---- 设置卡片 ----------------------------------------------------------
+
+    /** 中文字典。 */
+    const zh = {
+      intro: '配置千问办公的数据目录与自动化行为。',
+      userDataDir: '千问办公数据目录',
+      userDataDirHint: '包含 auth-v2.dat 的 userData 目录。留空使用 %APPDATA%\\QwenWorkCN；安装在别的盘或绿色版才需要填。',
+      refreshCatalogOnStart: '启动时验证登录态',
+      refreshCatalogOnStartHint: 'DSH 启动时读取一次登录态并预签引擎密钥，让模型分组更快出现。',
+      autoCheckin: '每日自动签到',
+      autoCheckinHint: '账号有签到活动时自动领取；每个北京日 0 点后重跑。没有活动时静默跳过。',
+      overridden: '已覆盖',
+      reset: '恢复默认',
+      readOnly: '本部署的设置为只读。',
+      unavailable: '该插件当前未加载，暂时无法配置。',
+      save: '保存',
+      saving: '保存中…',
+      saveFailed: '本部署没有接受这些值，已保留供你修改。',
+      statusTitle: '运行状态',
+      statusLoading: '读取中…',
+      statusUser: '账号',
+      statusSignedOut: '未登录（登录后 30 秒内自动出现）',
+      statusCredits: '可用积分',
+      statusNoValue: '—',
+      statusKey: '引擎密钥',
+      statusKeyReady: '有效',
+      statusKeyMissing: '未签发',
+      statusExpires: '到期',
+      statusError: '最近错误',
+      statusNone: '无',
+      recheck: '重新验证',
+      rechecking: '验证中…',
+    }
+
+   /** 英文字典。 */
+   const en = {
+      intro: 'Configure the QwenWork data directory and automation behavior.',
+      userDataDir: 'QwenWork data directory',
+      userDataDirHint: 'The userData directory holding auth-v2.dat. Leave blank to use %APPDATA%\\QwenWorkCN.',
+      refreshCatalogOnStart: 'Verify sign-in at startup',
+      refreshCatalogOnStartHint: 'Read the credential once at startup and pre-mint an engine key so the model group appears sooner.',
+      autoCheckin: 'Daily automatic check-in',
+      autoCheckinHint: 'Claims the daily reward when the account has a campaign; silently skips otherwise.',
+      overridden: 'Overridden',
+      reset: 'Reset to default',
+      readOnly: 'This deployment stores settings read-only.',
+      unavailable: 'This plugin is not loaded, so it cannot be configured right now.',
+      save: 'Save',
+      saving: 'Saving…',
+     saveFailed: 'The deployment did not accept these values; they were left for you to correct.',
+     statusTitle: '运行状态',
+     statusLoading: '读取中…',
+     statusUser: '账号',
+     statusSignedOut: '未登录（登录后 30 秒内自动出现）',
+     statusCredits: '可用积分',
+     statusNoValue: '—',
+     statusKey: '引擎密钥',
+     statusKeyReady: '有效',
+     statusKeyMissing: '未签发',
+     statusExpires: '到期',
+     statusError: '最近错误',
+     statusNone: '无',
+     recheck: '重新验证',
+     rechecking: '验证中…',
+   }
+
+   /** 中文/英文字典之外共用的状态行样式。 */
+   const statusRowStyle = {
+     display: 'flex',
+     justifyContent: 'space-between',
+     gap: 16,
+     padding: '6px 0',
+     fontSize: 12,
+     lineHeight: 1.5,
+   }
+   const statusKeyStyle = { color: 'var(--dsw-alias-label-tertiary, inherit)', flex: 'none' }
+   const statusValueStyle = { color: 'var(--dsw-alias-label-secondary, inherit)', textAlign: 'end', minWidth: 0, overflowWrap: 'anywhere' }
+
+   /** 读一个本地路由的 JSON；失败一律返回 undefined，由调用方决定怎么显示。 */
+   async function fetchLocalJson(pathname, init) {
+     try {
+       const res = await fetch(pathname, { credentials: 'same-origin', ...init })
+       if (!res.ok) return undefined
+       return await res.json().catch(() => undefined)
+     } catch {
+       return undefined
+     }
+   }
+
+  /**
+   * 运行状态卡片：账号、积分、引擎密钥与最近错误，附一个「重新验证」按钮
+   * （POST /refresh 强制重签密钥）。这正是改完登录文件位置后最需要的动作。
+   */
+   function StatusCards({ t }) {
+     const [state, setState] = useState({ loading: true, status: undefined, balance: undefined, refreshing: false })
+     const load = useCallback(async () => {
+       const [status, balance] = await Promise.all([
+         fetchLocalJson(`${PLUGIN_BASE}/status`),
+         fetchLocalJson(`${PLUGIN_BASE}/balance`),
+       ])
+       setState((prev) => ({ ...prev, loading: false, status, balance }))
+     }, [])
+     useEffect(() => {
+       void load()
+     }, [load])
+     const recheck = async () => {
+       setState((prev) => ({ ...prev, refreshing: true }))
+       await fetchLocalJson(`${PLUGIN_BASE}/refresh`, { method: 'POST' })
+       await load()
+       setState((prev) => ({ ...prev, refreshing: false }))
+     }
+
+     if (state.loading) {
+       return h('p', { style: { fontSize: 12, color: 'var(--dsw-alias-label-tertiary, inherit)' } }, '…')
+     }
+     const status = state.status
+     const signedIn = status?.signedIn === true
+     const remaining = state.balance?.quota?.remaining
+     const credits = formatCredit(remaining)
+     const keyState = status?.engineKey ?? {}
+     const errorText = status?.error ?? status?.engineKey?.error ?? status?.adapterError
+     const rows = [
+       ['statusUser', signedIn
+         ? [status.userName || '—', status.tier === '' ? null : status.tier].filter(Boolean).join(' · ')
+         : t('statusSignedOut')],
+       ['statusCredits', credits === undefined ? t('statusNoValue') : credits],
+       ['statusKey', keyState.hasKey === true
+         ? `${t('statusKeyReady')}${keyState.expiresAtMs > 0 ? ` · ${t('statusExpires')} ${new Date(keyState.expiresAtMs).toLocaleString()}` : ''}`
+         : t('statusKeyMissing')],
+       ['statusError', errorText ?? t('statusNone')],
+     ]
+     return h(
+       'div',
+       { style: { marginTop: 16 } },
+       h('p', { style: { fontSize: 13, fontWeight: 500, margin: '0 0 4px' } }, t('statusTitle')),
+       h(
+         'div',
+         null,
+         rows.map(([key, value]) =>
+           h('div', { key, style: statusRowStyle },
+             h('span', { style: statusKeyStyle }, t(key)),
+             h('span', { style: statusValueStyle }, value),
+           ),
+         ),
+       ),
+       h(
+         'div',
+         { style: { marginTop: 8, display: 'flex', justifyContent: 'flex-end' } },
+         h(
+           'button',
+           {
+             type: 'button',
+             disabled: state.refreshing,
+             onClick: () => {
+               void recheck()
+             },
+             style: {
+               fontSize: 12,
+               padding: '4px 10px',
+               borderRadius: 999,
+               border: '1px solid var(--dsw-alias-border-l2, currentColor)',
+               background: 'transparent',
+               color: 'var(--dsw-alias-label-secondary, inherit)',
+               cursor: state.refreshing ? 'default' : 'pointer',
+             },
+           },
+           state.refreshing ? t('rechecking') : t('recheck'),
+         ),
+       ),
+     )
+   }
+
+    /** The form frame's copy, read from this plugin's dictionary. */
+    function formLabels(t) {
+      return {
+        unavailable: t('unavailable'),
+        readOnly: t('readOnly'),
+        saveFailed: t('saveFailed'),
+        save: t('save'),
+        saving: t('saving'),
+      }
+    }
+
+    /**
+     * A boolean field. Staged as text like every other field, so one save covers
+     * the whole form; the control renders the two states, not the string.
+     */
+    function settingsBooleanField(field) {
+      return {
+        field,
+        format: (value) => (value === true ? 'true' : 'false'),
+        parse: (text) => {
+          const trimmed = text.trim()
+          return trimmed === 'true' || trimmed === 'false'
+            ? { kind: 'set', value: trimmed === 'true' }
+            : undefined
+        },
+      }
+    }
+
+    /** Bridges one Host entry's form onto the page. */
+    class QwenworkConfigController {
+      constructor(scope) {
+        this.form = new SettingsFormModel(scope, [
+          settingsTextField('userDataDir'),
+          settingsBooleanField('refreshCatalogOnStart'),
+          settingsBooleanField('autoCheckin'),
+        ])
+        this.store = this.form.bind(() => this.projection())
+      }
+
+      projection() {
+        return {
+          ...this.form.shell(),
+          userDataDir: this.form.field('userDataDir'),
+          refreshCatalogOnStart: this.form.field('refreshCatalogOnStart'),
+          autoCheckin: this.form.field('autoCheckin'),
+        }
+      }
+
+      /** Build the face the page's slot registration injects. */
+      inject() {
+        return {
+          hooks: { qwenworkConfig: this.store },
+          ...this.form.actions(),
+        }
+      }
+
+      /** Release the form's subscriptions. */
+      dispose() {
+        this.form.dispose()
+      }
+    }
+
+    /** 一行「标签 + 说明 + 开关」。 */
+    function toggleRow(t, key, hintKey, checked, disabled, onToggle) {
+      return h(
+        'div',
+        {
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            padding: '10px 0',
+          },
+        },
+        h(
+          'span',
+          { style: { display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 } },
+          h('span', { style: { fontSize: 13, fontWeight: 500, lineHeight: 1.5 } }, t(key)),
+          h(
+            'span',
+            {
+              style: {
+                fontSize: 12,
+                lineHeight: 1.5,
+                color: 'var(--dsw-alias-label-tertiary, inherit)',
+              },
+            },
+            t(hintKey),
+          ),
+        ),
+        h(Switch, { checked, disabled, label: t(key), onChange: onToggle }),
+      )
+    }
+
+    /**
+     * Render the bundle's page: the one-liner a summary seat asks for, or the form.
+     */
+    function QwenworkConfigPage(props) {
+      const { t } = props
+      if (props.view === 'summary') return t('intro')
+      const state = props.useQwenworkConfig((snapshot) => snapshot)
+      const disabled = !state.writable
+      const form = h(
+        SettingsForm,
+        {
+          labels: formLabels(t),
+          state,
+          onSave: props.save,
+          onDiscard: props.discard,
+          flushStart: true,
+        },
+        h(SettingsValueField, {
+          id: 'qwenwork-config-user-data-dir',
+          label: t('userDataDir'),
+          hint: t('userDataDirHint'),
+          overriddenLabel: t('overridden'),
+          resetLabel: t('reset'),
+          invalidLabel: t('saveFailed'),
+          disabled,
+          ...state.userDataDir,
+          onEdit: (text) => {
+            props.edit('userDataDir', text)
+          },
+          onReset: () => {
+            props.resetField('userDataDir')
+          },
+        }),
+        toggleRow(
+          t,
+          'refreshCatalogOnStart',
+          'refreshCatalogOnStartHint',
+          state.refreshCatalogOnStart.text === 'true',
+          disabled,
+          (next) => {
+            props.edit('refreshCatalogOnStart', next ? 'true' : 'false')
+          },
+        ),
+        toggleRow(
+          t,
+          'autoCheckin',
+          'autoCheckinHint',
+          state.autoCheckin.text === 'true',
+          disabled,
+          (next) => {
+            props.edit('autoCheckin', next ? 'true' : 'false')
+          },
+        ),
+      )
+      return h('div', null, form, h(StatusCards, { t }))
+    }
+
     return {
-      inject: ['slots'],
+      inject: ['slots', 'locale', 'remote', 'remote.session', 'configForms'],
       apply(ctx) {
-        // `modelDirectories` 可能晚于本 fiber 启动，所以在 scoped 回调里等它，
-        // 而不是把它写进 inject 顶住整个条目。
+        // 设置卡片：注册字典，把宿主插件的配置命名空间桥接成一张表单。
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-qwenwork-bridge-community: dictionaries')
+        const config = new QwenworkConfigController(ctx.configForms.get(ENTRY_ID))
+        ctx.effect(
+          () => () => {
+            config.dispose()
+          },
+          'dsh-qwenwork-bridge-community: form subscription',
+        )
+        ctx.effect(
+          () => ctx.configForms.whileServed([ENTRY_ID], () =>
+            ctx.slots.inject('plugins.bundle.config', () =>
+              ctx.slots.register(
+                {
+                  name: 'plugins.bundle.config',
+                  key: BUNDLE_NAME,
+                  locale: NS,
+                  inject: () => config.inject(),
+                },
+                QwenworkConfigPage,
+              ),
+            ),
+          ),
+          'dsh-qwenwork-bridge-community: configuration page',
+        )
+
+        // 积分读数：`modelDirectories` 可能晚于本 fiber 启动，所以在 scoped 回调里
+        // 等它，而不是把它写进 inject 顶住整个条目。
         ctx.inject(['modelDirectories'], (scope) => {
           scope.slots.inject(SEAT, () =>
             scope.slots.register(
@@ -198,5 +572,3 @@ window.__ModuleLoader__.load({
     }
   },
 })
-
-

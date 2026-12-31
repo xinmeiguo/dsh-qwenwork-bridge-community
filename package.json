@@ -2,7 +2,7 @@
   "name": "dsh-qwenwork-bridge-community",
   "displayName": "DSH 千问办公 Bridge",
   "description": "社区维护版：把千问办公（QwenWork）自带的模型接进 DeepSeek Harness，复用桌面端登录态，带积分读数与每日签到。Community-maintained QwenWork desktop model bridge for DeepSeek Harness.",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "author": "xinmeiguo",
   "keywords": [
     "dsh",
@@ -20,9 +20,13 @@
     "community-maintained"
   ],
   "type": "module",
+  "scripts": {
+    "test": "node --test test/catalog.test.mjs test/checkin.test.mjs test/client.test.mjs test/credential.test.mjs test/guard.test.mjs test/maas.test.mjs test/shim.test.mjs",
+    "check": "node --check lib/index.js && node --check lib/shim.js && node --check lib/maas.js && node --check lib/balance.js && node --check lib/checkin.js && node --check lib/catalog.js && node --check lib/credential.js && node --check lib/guard.js && node --check client.js && npm test"
+  },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
+    "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.0-rc.2"
   },
   "icon": "./icon.svg",
   "main": "lib/index.js",
@@ -70,8 +74,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-llm": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1",
-    "@deepseek-ai/dsh-llm-pi-ai": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.0-rc.2",
+    "@deepseek-ai/dsh-llm-pi-ai": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.0-rc.2",
     "@deepseek-ai/schemastery": "^3.19.0",
     "@earendil-works/pi-ai": "^1.3.0"
   }

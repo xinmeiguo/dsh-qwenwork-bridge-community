@@ -15,7 +15,7 @@
 |---|---|
 | 包名 | `dsh-qwenwork-bridge-community` |
 | 平台 | Windows（主密钥走 Windows DPAPI） |
-| 宿主 | DSH `^0.2.2-rc.3`、`^0.3.0-rc.2` 或 `^0.4.0-rc.1` |
+| 宿主 | DSH `^0.2.2-rc.3`、`^0.3.0-rc.2`、`^0.4.0-rc.1` 或 `^0.4.0-rc.2` |
 | 依赖 | 无第三方运行时依赖 |
 | 维护 | 社区维护版，独立于原作者仓库 |
 | 许可 | MIT |
@@ -36,7 +36,7 @@ dsh-qwenwork-bridge-community
 github:xinmeiguo/dsh-qwenwork-bridge-community#<commit>
 ```
 
-装完在插件页启用 **DSH 千问办公 Bridge（社区维护版）**，然后**重启 DSH**；模型选择器里就会出现「千问办公」分组。
+装完在插件页启用 **DSH 千问办公 Bridge**，然后**重启 DSH**；模型选择器里就会出现「千问办公」分组。
 
 **方式二：命令行（非桌面 profile）**
 
@@ -77,7 +77,7 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 | MiniMax-M3.1-Flash | `minimax-m3.1-flash` | 0.2 |
 | Step-5-Preview | `step-5-preview` | 0.7 |
 
-全部模型上下文窗口 100 万 token，原生支持流式输出、工具调用与图片输入，思考过程以 `reasoning_content` 原样透传。
+全部模型上下文窗口 100 万 token，上游原生支持流式输出与工具调用，思考过程以 `reasoning_content` 原样透传。上游也支持图片输入，但当前插件为纯文本模型声明，暂未接入 DSH 附件服务，因此暂时不能在 DSH 中发送图片。
 
 ## 积分读数
 
@@ -95,6 +95,17 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 
 数据来自千问办公客户端自己用的账号上下文接口（`account-context` 的 `quota.remaining`），和 App 里看到的数字是同一个来源。
 
+## 插件设置与运行状态
+
+在 DSH 插件页打开本插件，即可图形化配置并查看运行状态，不必手改配置文件：
+
+- **千问办公数据目录**：包含 `auth-v2.dat` 的 userData 目录；留空用 `%APPDATA%\QwenWorkCN`，安装在别的盘或绿色版才需要填。
+- **启动时验证登录态**：DSH 启动时读取一次登录态并预签引擎密钥。
+- **每日自动签到**：账号有签到活动时自动领取。
+- **运行状态卡片**：显示当前账号（用户名 · 套餐）、可用积分、引擎密钥状态与到期时间、最近错误；右下角**「重新验证」**按钮强制重签一次引擎密钥并刷新全部状态——修改千问办公数据目录或重新登录后，点它即可确认恢复。
+
+所有改动保存后立即生效；手改 profile 配置文件等效。
+
 ## 每日签到
 
 千问办公的签到现在是**运营活动**：只有远端下发了 `announcement:credits-growth-card` 且 `checkinEnabled: true` 的账号才有入口，接口对其他人直接 404。所以插件这样处理：
@@ -102,8 +113,8 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 - 启动 8 秒后查一次状态，命中活动且今天没签就自动领；每个北京日 0 点后重跑
 - 没有活动（`supported: false`）就静默跳过 —— 这不是故障
 - 领到积分后积分角标会立刻去查新数字
-- 手动触发：`GET /plugins/dsh-qwenwork-bridge-community/checkin`（`?force=1` 跳过本地记忆）
-- 关掉：配置项 `autoCheckin: false`
+- 手动触发：`POST /plugins/dsh-qwenwork-bridge-community/checkin`（`?force=1` 跳过本地记忆）
+- 关掉：配置项 `autoCheckin: false`（设置卡片里关掉后运行中的定时器立即停手，实时生效）
 
 如果你在千问办公里从来没看到过「签到」，那就是这个账号没有活动，插件也不会空转。
 
@@ -120,7 +131,7 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 ```
 
 1. **读登录态**：从 `%APPDATA%\QwenWorkCN\auth-v2.dat` 解出账号 JWT。那个文件是 Electron `safeStorage` 的输出，格式是 Chromium OSCrypt：`v10` 前缀 + AES-256-GCM；主密钥被 DPAPI 保护在 `Local State` 的 `os_crypt.encrypted_key` 里。插件借用一次 `powershell.exe` 的 `ProtectedData` 把主密钥解出来，之后缓存在 `~/.dsh/qwenwork-bridge/storage-key.txt`，不再起子进程。
-2. **换引擎密钥**：桌面端的推理不是拿账号 JWT 直接调的，而是先用 JWT 向 `https://gateway.qwenwork.cn/api/desktop-sessions` 换一枚 2 小时 TTL 的 MaaS 密钥（`sk-mm-v1.…`）。插件照做，并在到期前 10 分钟自动续期，失败有 30 秒退避。
+2. **换引擎密钥**：桌面端的推理不是拿账号 JWT 直接调的，而是先用 JWT 向 `https://gateway.qwenwork.cn/api/desktop-sessions` 换一枚 2 小时 TTL 的 MaaS 密钥（`sk-mm-v1.…`）。插件照做，并在到期前 10 分钟自动续期，失败有 30 秒退避，单次签发有 15 秒超时。
 3. **转发**：上游本身就是 OpenAI 兼容接口，所以 shim 不翻译协议，只注入 `Authorization` 并把上游的 401/402/429 映射成 pi-ai 认得的形状。
 
 登录态每次要发请求才现读，所以你在千问办公里退出或重新登录之后，下一次对话立刻生效，不用重启 DSH。
@@ -131,15 +142,18 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 | --- | --- | --- |
 | `userDataDir` | 空 | 千问办公的 userData 目录；留空用 `%APPDATA%\QwenWorkCN`。装在别的盘或用了绿色版才需要填。 |
 | `refreshCatalogOnStart` | `true` | 启动时验证一次登录态并预签引擎密钥。 |
+| `autoCheckin` | `true` | 每日自动领取签到积分（账号有活动时才生效）。 |
+
+以上配置在 DSH 插件页打开本插件即可图形化修改（数据目录、启动验证、每日签到），保存后立即生效；手改 profile 配置文件也是等效的。
 
 ## 状态与排错
 
-只读的本地路由（仅回环且需 DSH 登录态可访问）：
+本地路由（仅回环、同源且需 DSH 登录态可访问；会改变状态的路由使用 POST）：
 
 - `GET /plugins/dsh-qwenwork-bridge-community/status` — 登录态、引擎密钥、模型清单
-- `GET /plugins/dsh-qwenwork-bridge-community/refresh` — 强制重签一次引擎密钥并刷新状态
+- `POST /plugins/dsh-qwenwork-bridge-community/refresh` — 强制重签一次引擎密钥并刷新状态
 - `GET /plugins/dsh-qwenwork-bridge-community/balance` — 积分余额（`?force=1` 穿透 30 秒缓存）
-- `GET /plugins/dsh-qwenwork-bridge-community/checkin` — 签到状态与手动触发
+- `POST /plugins/dsh-qwenwork-bridge-community/checkin` — 签到状态与手动触发
 
 常见错误：
 
@@ -147,7 +161,9 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 | --- | --- |
 | 选择器里没有「千问办公」分组 | 插件没启用，或 DSH 没重启 |
 | 状态里 `signedIn: false` | 千问办公没登录；登录后最多等 30 秒 |
-| 对话报 402 `engine_key_unavailable` | 账号套餐不允许 API 端点（免费版常见），或者登录态过期 |
+| 对话报 401 `engine_key_unavailable` | 千问办公未登录，或登录态已过期 |
+| 对话报 502 `engine_key_unavailable` | 密钥签发接口网络失败、超时或返回 5xx，可重试 |
+| 对话报 504 `upstream_timeout` | 上游响应头或流空闲超时，可重试 |
 | 对话报 402 `insufficient_quota` | 额度用完了 |
 | 积分角标一直不显示 | 千问办公没登录，或 `userDataDir` 指错了 |
 
@@ -183,4 +199,3 @@ https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/index.json
 ## 许可
 
 MIT
-

@@ -2,6 +2,32 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.5] — 2026-12-31
+
+### 修复
+
+- **兼容 DSH 0.4.0-rc.2**：`engines.dsh` 与 `dsh-llm` / `dsh-llm-pi-ai` peer 范围显式加上 `^0.4.0-rc.2`（升级指南 rc.1→rc.2 仅 POSIX 文件权限变化，与插件无关；已对 rc.2 包逐项核对 API 并跑通全部测试与真实调用）。
+- **密钥签发可靠性**：`MaasKeyStore` 增加 15 秒签发超时；in-flight 按账号 JWT 隔离，旧账号迟到的结果不会覆盖新账号；新增 `invalidate()` 清理失效密钥。
+- **失效代数**：`invalidate()` 递增代数计数器，保证被判定失效的在途签发即使成功返回也不会写回缓存。
+- **错误分类**：密钥签发网络错误/5xx → 502，登录失效 → 401，额度/权限 → 402，不再把所有失败都报成 `insufficient_quota`。
+- **请求取消与超时**：本地 shim 传入 AbortController，客户端断开时取消上游请求；上游响应头 120 秒超时、流式 300 秒空闲超时；流中断时发送 SSE 错误事件。余额与签到请求增加 15 秒超时。
+- **本地路由安全**：`Origin` 端口必须与 Host 一致，`Sec-Fetch-Site` 拒绝 same-site/cross-site；`/refresh` 与 `/checkin` 改为 POST。
+- **账号切换**：登录态变化时清理余额、签到、刷新缓存并通知宿主刷新模型目录；异步余额/签到结果不再写回旧账号。
+- **签到健壮性**：只有明确的 `AVAILABLE` 状态才自动领取，claim 仅在显式 success/claimed 时视为成功。
+- **生命周期**：adapter 构造失败时关闭 shim；登出时发布 `llm/adapters-updated`。
+- **流背压**：shim 尊重 socket 背压（`drain`），长回答不再把内存堆满。
+- **设置实时生效**：设置卡片里关闭「每日自动签到」后，运行中的签到定时器立即停手，无需重载插件。
+
+### 工程
+
+- 新增 `test/*.test.mjs` 单元测试（17 项）、`npm test`/`npm run check` 脚本和 GitHub Actions CI。
+- README 修正图片输入说明与本地路由方法。
+
+### 新增
+
+- **插件设置卡片**：浏览器端注册 `plugins.bundle.config` 槽位（与 dsh-workbuddy-bridge 相同的机制），在插件页提供「千问办公数据目录 / 启动时验证登录态 / 每日自动签到」三个字段的图形界面，改动通过 `configForms` 写回宿主插件的 `llm-qwenwork` 配置命名空间，不再需要手改配置文件。
+- **运行状态卡片**：设置页下方显示账号、可用积分、引擎密钥状态与最近错误，并提供「重新验证」按钮（POST /refresh 强制重签密钥）——修改登录文件位置后一键确认恢复。
+
 ## [0.4.4] — 2026-12-29
 
 ### 变更
@@ -87,4 +113,3 @@
 - 本地回环 shim（`127.0.0.1` 随机端口 + 随机 Bearer + 回环校验），流式原样搬字节。
 - 状态码映射：401/403 → 401，402/429 → **402**，404 → 404，≥500 → 502。
 - 只读状态路由 `/plugins/dsh-qwenwork-bridge/status` 与 `/refresh`。
-
