@@ -23,6 +23,16 @@
       "icon": "https://xinmeiguo.github.io/dsh-qwenwork-bridge-community/icon.svg",
       "versions": [
         {
+          "version": "0.4.5",
+          "publishTimestamp": 1798687444,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.0-rc.2"
+          }
+        },
+        {
           "version": "0.4.4",
           "publishTimestamp": 1798521755,
           "source": {
